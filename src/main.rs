@@ -184,7 +184,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let bind_addr = format!("{}:{}", cfg.host, cfg.port);
     let listener = tokio::net::TcpListener::bind(&bind_addr).await?;
     info!(
-        "taalas-openai-proxy listening on http://{} -> {}",
+        "taalas-proxy listening on http://{} -> {}",
         bind_addr, cfg.upstream_base_url
     );
     axum::serve(listener, app).await?;

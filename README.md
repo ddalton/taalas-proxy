@@ -1,4 +1,4 @@
-# taalas-openai-proxy
+# taalas-proxy
 
 Rust OpenAI-compatible proxy for the Taalas ChatJimmy endpoint.
 
@@ -37,10 +37,10 @@ Default bind: `http://0.0.0.0:3000`
 ## Build and run with Docker
 
 ```bash
-docker build -t taalas-openai-proxy:local .
+docker build -t taalas-proxy:local .
 docker run --rm -p 3000:3000 \
   -e PROXY_API_KEY=dev-key \
-  taalas-openai-proxy:local
+  taalas-proxy:local
 ```
 
 Then call:
@@ -59,7 +59,7 @@ model_list:
   - model_name: taalas-llama
     litellm_params:
       model: openai/llama3.1-8B
-      api_base: http://taalas-openai-proxy:3000/v1
+      api_base: http://taalas-proxy:3000/v1
       api_key: os.environ/PROXY_API_KEY
 ```
 
@@ -67,13 +67,13 @@ If `PROXY_API_KEY` is unset on the proxy, auth is disabled.
 
 ## Deploy with Helm
 
-Chart path: `helm/taalas-openai-proxy`
+Chart path: `helm/taalas-proxy`
 
 ```bash
-helm upgrade --install taalas-openai-proxy ./helm/taalas-openai-proxy \
+helm upgrade --install taalas-proxy ./helm/taalas-proxy \
   --namespace awc-agent-router \
   --create-namespace \
-  --set image.repository=ghcr.io/your-org/taalas-openai-proxy \
+  --set image.repository=ghcr.io/your-org/taalas-proxy \
   --set image.tag=0.1.0 \
   --set proxyApiKey.value=replace-me
 ```
@@ -81,7 +81,7 @@ helm upgrade --install taalas-openai-proxy ./helm/taalas-openai-proxy \
 Use an existing secret instead of inline value:
 
 ```bash
-helm upgrade --install taalas-openai-proxy ./helm/taalas-openai-proxy \
+helm upgrade --install taalas-proxy ./helm/taalas-proxy \
   --namespace awc-agent-router \
   --set proxyApiKey.existingSecret=taalas-proxy-auth \
   --set proxyApiKey.existingSecretKey=api-key

@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: ghcr.io/your-org/taalas-openai-proxy
+  repository: ghcr.io/your-org/taalas-proxy
   tag: "0.1.0"
   pullPolicy: IfNotPresent
 
