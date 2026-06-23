@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "taalas-openai-proxy.fullname" . }}
+  labels:
+    {{- include "taalas-openai-proxy.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "taalas-openai-proxy.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "taalas-openai-proxy.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "taalas-openai-proxy.serviceAccountName" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: taalas-openai-proxy
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.proxy.port }}
+              protocol: TCP
+          env:
+            - name: HOST
+              value: {{ .Values.proxy.host | quote }}
+            - name: PORT
+              value: {{ .Values.proxy.port | quote }}
+            - name: MAX_BODY_BYTES
+              value: {{ .Values.proxy.maxBodyBytes | quote }}
+            - name: REQUEST_TIMEOUT_MS
+              value: {{ .Values.proxy.requestTimeoutMs | quote }}
+            - name: UPSTREAM_BASE_URL
+              value: {{ .Values.proxy.upstreamBaseUrl | quote }}
+            - name: UPSTREAM_MODELS_PATH
+              value: {{ .Values.proxy.upstreamModelsPath | quote }}
+            - name: UPSTREAM_CHAT_PATH
+              value: {{ .Values.proxy.upstreamChatPath | quote }}
+            - name: CHATJIMMY_MODEL
+              value: {{ .Values.proxy.defaultModel | quote }}
+            - name: CHATJIMMY_SYSTEM_PROMPT
+              value: {{ .Values.proxy.defaultSystemPrompt | quote }}
+            - name: MODELS_CACHE_TTL_MS
+              value: {{ .Values.proxy.modelsCacheTtlMs | quote }}
+            {{- if .Values.proxy.topK }}
+            - name: CHATJIMMY_TOP_K
+              value: {{ .Values.proxy.topK | quote }}
+            {{- end }}
+            {{- if or .Values.proxyApiKey.existingSecret .Values.proxyApiKey.value }}
+            - name: PROXY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "taalas-openai-proxy.proxyApiKeySecretName" . }}
+                  key: {{ .Values.proxyApiKey.existingSecretKey | quote }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

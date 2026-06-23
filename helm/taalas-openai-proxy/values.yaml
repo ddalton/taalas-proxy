@@ -1,0 +1,63 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/your-org/taalas-openai-proxy
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+service:
+  type: ClusterIP
+  port: 3000
+
+proxy:
+  host: "0.0.0.0"
+  port: 3000
+  maxBodyBytes: 2000000
+  requestTimeoutMs: 120000
+  upstreamBaseUrl: "https://chatjimmy.ai"
+  upstreamModelsPath: "/api/models"
+  upstreamChatPath: "/api/chat"
+  defaultModel: "llama3.1-8B"
+  defaultSystemPrompt: ""
+  topK: ""
+  modelsCacheTtlMs: 30000
+
+proxyApiKey:
+  existingSecret: ""
+  existingSecretKey: "api-key"
+  value: ""
+
+resources: {}
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+extraEnv: []
