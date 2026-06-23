@@ -73,7 +73,7 @@ Chart path: `helm/taalas-proxy`
 helm upgrade --install taalas-proxy ./helm/taalas-proxy \
   --namespace awc-agent-router \
   --create-namespace \
-  --set image.repository=ghcr.io/your-org/taalas-proxy \
+  --set image.repository=dilipdalton/taalas-proxy \
   --set image.tag=0.1.0 \
   --set proxyApiKey.value=replace-me
 ```
